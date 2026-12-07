@@ -30,6 +30,13 @@ const (
 	ASSET_CACHE_CONTROL = "public, max-age=3600"
 )
 
+// Options configures optional rendering behavior on Server.
+type Options struct {
+	// BodyHTML is an optional raw HTML snippet injected right before </body>
+	// on every rendered page (e.g. a third-party widget script tag).
+	BodyHTML string
+}
+
 // Server renders a site.Site over HTTP.
 type Server struct {
 	site      *site.Site
@@ -37,11 +44,12 @@ type Server struct {
 	template  *template.Template
 	syntaxCSS []byte
 	assets    http.Handler
+	bodyHTML  template.HTML
 	log       *slog.Logger
 }
 
 // New wires a Server for the given site.
-func New(s *site.Site, logger *slog.Logger) (*Server, error) {
+func New(s *site.Site, logger *slog.Logger, opts Options) (*Server, error) {
 	tmpl, err := template.ParseFS(web.Files, web.PAGE_TEMPLATE)
 	if err != nil {
 		return nil, fmt.Errorf("parse page template: %w", err)
@@ -61,6 +69,7 @@ func New(s *site.Site, logger *slog.Logger) (*Server, error) {
 		template:  tmpl,
 		syntaxCSS: syntaxCSS,
 		assets:    http.FileServer(http.FS(assetFS)),
+		bodyHTML:  template.HTML(opts.BodyHTML),
 		log:       logger,
 	}, nil
 }

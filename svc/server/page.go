@@ -34,6 +34,7 @@ type pageData struct {
 	SourcePath   string
 	ModTime      string
 	AssetPrefix  string
+	BodyHTML     template.HTML
 	Error        *errorInfo
 }
 
@@ -172,6 +173,7 @@ func (s *Server) baseData(urlPath string) pageData {
 		SiteTitle:   s.site.Title,
 		Breadcrumbs: breadcrumbs(urlPath),
 		AssetPrefix: ASSET_PREFIX,
+		BodyHTML:    s.bodyHTML,
 	}
 }
 

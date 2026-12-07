@@ -101,5 +101,6 @@
 
 {{ if .HasMermaid }}<script src="{{ .AssetPrefix }}mermaid.min.js"></script>{{ end }}
 <script src="{{ .AssetPrefix }}app.js" defer></script>
+{{ .BodyHTML }}
 </body>
 </html>

@@ -66,6 +66,7 @@ mdserver -addr 127.0.0.1:3000 # 指定完整位址
 mdserver -title "My Notes"    # 指定站台標題 (預設為目錄名)
 mdserver -quiet               # 只輸出 warning 與 error
 mdserver -exclude skills      # 隱藏一個名字 (可重複給)
+mdserver -body-html '<script ...></script>'  # 在 </body> 前注入 HTML 片段
 mdserver -tls                 # 走 HTTPS，用區網 CA 簽的憑證
 mdserver -cert a.crt -key a.key  # 走 HTTPS，用指定的憑證
 ```
