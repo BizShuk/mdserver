@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path"
 	"strings"
 	"time"
 
@@ -35,21 +36,33 @@ type Options struct {
 	// BodyHTML is an optional raw HTML snippet injected right before </body>
 	// on every rendered page (e.g. a third-party widget script tag).
 	BodyHTML string
+	// ArticleHTML is an optional raw HTML snippet injected right after the
+	// article on single-file pages. Directory and error pages never carry it.
+	ArticleHTML string
+	// ArticleMatch is a path.Match glob on the markdown filename that narrows
+	// which pages carry ArticleHTML. Empty means every single-file page.
+	ArticleMatch string
 }
 
 // Server renders a site.Site over HTTP.
 type Server struct {
-	site      *site.Site
-	renderer  *render.Renderer
-	template  *template.Template
-	syntaxCSS []byte
-	assets    http.Handler
-	bodyHTML  template.HTML
-	log       *slog.Logger
+	site         *site.Site
+	renderer     *render.Renderer
+	template     *template.Template
+	syntaxCSS    []byte
+	assets       http.Handler
+	bodyHTML     template.HTML
+	articleHTML  template.HTML
+	articleMatch string
+	log          *slog.Logger
 }
 
 // New wires a Server for the given site.
 func New(s *site.Site, logger *slog.Logger, opts Options) (*Server, error) {
+	// Rejected at startup: a malformed glob would otherwise match nothing.
+	if _, err := path.Match(opts.ArticleMatch, "probe"); err != nil {
+		return nil, fmt.Errorf("bad article match pattern %q: %w", opts.ArticleMatch, err)
+	}
 	tmpl, err := template.ParseFS(web.Files, web.PAGE_TEMPLATE)
 	if err != nil {
 		return nil, fmt.Errorf("parse page template: %w", err)
@@ -64,13 +77,15 @@ func New(s *site.Site, logger *slog.Logger, opts Options) (*Server, error) {
 	}
 
 	return &Server{
-		site:      s,
-		renderer:  render.New(),
-		template:  tmpl,
-		syntaxCSS: syntaxCSS,
-		assets:    http.FileServer(http.FS(assetFS)),
-		bodyHTML:  template.HTML(opts.BodyHTML),
-		log:       logger,
+		site:         s,
+		renderer:     render.New(),
+		template:     tmpl,
+		syntaxCSS:    syntaxCSS,
+		assets:       http.FileServer(http.FS(assetFS)),
+		bodyHTML:     template.HTML(opts.BodyHTML),
+		articleHTML:  template.HTML(opts.ArticleHTML),
+		articleMatch: opts.ArticleMatch,
+		log:          logger,
 	}, nil
 }
 

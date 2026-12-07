@@ -208,6 +208,7 @@ main {
 .dir-header h1 { margin: 0; font-size: 1.7rem; }
 .dir-meta { margin: 0.25rem 0 0; color: var(--fg-muted); font-size: 0.875rem; }
 
+.article-end { margin-top: 2rem; }
 .listing { margin-top: 2rem; }
 .listing-grid {
   list-style: none;

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/bizshuk/mdserver/svc/render"
@@ -35,6 +36,7 @@ type pageData struct {
 	ModTime      string
 	AssetPrefix  string
 	BodyHTML     template.HTML
+	ArticleHTML  template.HTML
 	Error        *errorInfo
 }
 
@@ -85,12 +87,24 @@ func (s *Server) servePage(w http.ResponseWriter, r *http.Request, target site.T
 	data.TOC = render.TOC(doc.Headings)
 	data.HasMermaid = doc.HasMermaid
 	data.SourcePath = target.RelPath
+	if s.matchArticle(target.FSPath) {
+		data.ArticleHTML = s.articleHTML
+	}
 	if info, err := os.Stat(target.FSPath); err == nil {
 		data.ModTime = modTimeText(info.ModTime())
 	}
 	s.populateNav(&data, path.Dir(target.URLPath), path.Base(target.URLPath))
 
 	s.writePage(w, r, http.StatusOK, data)
+}
+
+// matchArticle reports whether the page at fsPath carries the article snippet.
+func (s *Server) matchArticle(fsPath string) bool {
+	if s.articleMatch == "" {
+		return true
+	}
+	ok, _ := path.Match(s.articleMatch, filepath.Base(fsPath))
+	return ok
 }
 
 // serveDir renders a directory: its index page, if any, followed by a listing

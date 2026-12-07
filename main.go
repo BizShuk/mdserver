@@ -55,15 +55,17 @@ func main() {
 
 func run() error {
 	var (
-		addrFlag     = flag.String("addr", "", "listen address, e.g. :8080 or 127.0.0.1:3000")
-		portFlag     = flag.Int("port", 0, "listen port (overrides -addr; default: first free port from 8080)")
-		rootFlag     = flag.String("root", ".", "directory to serve")
-		titleFlag    = flag.String("title", "", "site title (defaults to the directory name)")
-		quietFlag    = flag.Bool("quiet", false, "only log warnings and errors")
-		tlsFlag      = flag.Bool("tls", false, "serve HTTPS with ~/.config/mdserver/certs/mdserver.{crt,key}")
-		certFlag     = flag.String("cert", "", "TLS certificate file (implies -tls)")
-		keyFlag      = flag.String("key", "", "TLS private key file (implies -tls)")
-		bodyHTMLFlag = flag.String("body-html", "", "raw HTML snippet injected before </body> on rendered pages")
+		addrFlag         = flag.String("addr", "", "listen address, e.g. :8080 or 127.0.0.1:3000")
+		portFlag         = flag.Int("port", 0, "listen port (overrides -addr; default: first free port from 8080)")
+		rootFlag         = flag.String("root", ".", "directory to serve")
+		titleFlag        = flag.String("title", "", "site title (defaults to the directory name)")
+		quietFlag        = flag.Bool("quiet", false, "only log warnings and errors")
+		tlsFlag          = flag.Bool("tls", false, "serve HTTPS with ~/.config/mdserver/certs/mdserver.{crt,key}")
+		certFlag         = flag.String("cert", "", "TLS certificate file (implies -tls)")
+		keyFlag          = flag.String("key", "", "TLS private key file (implies -tls)")
+		bodyHTMLFlag     = flag.String("body-html", "", "raw HTML snippet injected before </body> on rendered pages")
+		articleHTMLFlag  = flag.String("article-html", "", "raw HTML snippet injected after the article on single-file pages (never on directory or error pages)")
+		articleMatchFlag = flag.String("article-match", "", "filename glob limiting which pages get -article-html, e.g. `post-*.md` (default: all)")
 
 		excludeFlag multiFlag
 	)
@@ -98,7 +100,11 @@ func run() error {
 		contentSite.Title = *titleFlag
 	}
 
-	srv, err := server.New(contentSite, logger, server.Options{BodyHTML: *bodyHTMLFlag})
+	srv, err := server.New(contentSite, logger, server.Options{
+		BodyHTML:     *bodyHTMLFlag,
+		ArticleHTML:  *articleHTMLFlag,
+		ArticleMatch: *articleMatchFlag,
+	})
 	if err != nil {
 		return err
 	}

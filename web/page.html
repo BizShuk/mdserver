@@ -58,6 +58,7 @@
     {{ end }}
 
     {{ with .Content }}<article class="markdown-body">{{ . }}</article>{{ end }}
+    {{ with .ArticleHTML }}<div class="article-end">{{ . }}</div>{{ end }}
 
     {{ if .Entries }}
     <section class="listing" aria-label="Directory contents">
